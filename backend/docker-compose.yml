@@ -1,0 +1,36 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+# LumenMint Backend — Development Services
+# ================================================================
+
+version: '3.8'
+
+services:
+  # ── PostgreSQL ───────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: lumenmint
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # ── Redis ────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+
+  # ── Meilisearch ──────────────────────────────────────────────
+  meilisearch:
+    image: getmeili/meilisearch:v1.7
+    environment:
+      MEILI_MASTER_KEY: dev-search-key
+      MEILI_ENV: development
+    ports:
+      - '7700:7700'
+
+volumes:
+  postgres_data:

@@ -1,0 +1,102 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+import { Module } from '@nestjs/common';
+import { CacheModule } from '@nestjs/cache-manager';
+import { ConfigModule } from '@nestjs/config';
+import { ConfigService } from '@nestjs/config';
+import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+import { GraphQLSchemaBuilderModule } from '@nestjs/graphql';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { getJwtSecret } from '../config/jwt.config';
+import { getSynchronizeSetting } from '../config/database.config';
+import {
+  cacheEnvFromConfig,
+  createCacheModuleOptions,
+} from '../config/cache.config';
+import { JwtStrategy } from '../auth/jwt.strategy';
+import { GqlAuthGuard } from '../common/guards/gql-auth.guard';
+import { CollectionModule } from '../modules/collection/collection.module';
+import { ListingModule } from '../modules/listing/listing.module';
+import { NftModule } from '../modules/nft/nft.module';
+import { AuctionModule } from '../modules/auction/auction.module';
+import { BidModule } from '../modules/bid/bid.module';
+import { SearchModule } from '../search/search.module';
+import { OrderModule } from '../modules/order/order.module';
+import { UsersModule } from '../users/users.module';
+import { GraphqlContextFactory } from './context/context.factory';
+import { GraphqlAuthMiddleware } from './middleware/auth.middleware';
+import { GraphqlLoggingMiddleware } from './middleware/logging.middleware';
+import { CacheLockModule } from '../common/locks';
+import { graphqlResolvers, graphqlScalarClasses } from './resolvers';
+
+const jwtAccessExpiresInSeconds = parseInt(
+  process.env.JWT_EXPIRES_IN_SECONDS || '900',
+  10,
+);
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    CacheModule.registerAsync({
+      isGlobal: true,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) =>
+        createCacheModuleOptions(cacheEnvFromConfig(config)),
+    }),
+    // CollectionModule instantiates AnalyticsCronJob, which depends on the
+    // distributed lock; it must be available in this app too.
+    CacheLockModule,
+    PassportModule,
+    GraphQLSchemaBuilderModule,
+    EventEmitterModule.forRoot(),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [],
+      useFactory: () => ({
+        type: 'postgres' as const,
+        url: process.env.DATABASE_URL,
+        host: process.env.DB_HOST,
+        port: parseInt(process.env.DB_PORT || '5432', 10),
+        username: process.env.DB_USER,
+        password: process.env.DB_PASS,
+        database: process.env.DB_NAME,
+        autoLoadEntities: true,
+        // Same policy as the REST app: synchronize only in local dev and
+        // only when explicitly allowed (see config/database.config.ts).
+        synchronize: getSynchronizeSetting(process.env.NODE_ENV),
+      }),
+    }),
+    JwtModule.register({
+      secret: getJwtSecret(process.env.JWT_SECRET, process.env),
+      signOptions: {
+        expiresIn: jwtAccessExpiresInSeconds,
+      },
+    }),
+    CollectionModule,
+    ListingModule,
+    NftModule,
+    AuctionModule,
+    BidModule,
+    SearchModule,
+    OrderModule,
+    UsersModule,
+  ],
+  providers: [
+    JwtStrategy,
+    GqlAuthGuard,
+    GraphqlContextFactory,
+    GraphqlAuthMiddleware,
+    GraphqlLoggingMiddleware,
+    ...graphqlResolvers,
+    ...graphqlScalarClasses,
+  ],
+  exports: [
+    GraphQLSchemaBuilderModule,
+    GraphqlContextFactory,
+    GraphqlLoggingMiddleware,
+    ...graphqlResolvers,
+    ...graphqlScalarClasses,
+  ],
+})
+export class GraphqlGatewayModule {}

@@ -1,0 +1,65 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+# ── Rust / Soroban ────────────────────────────────────────────────────────
+debug
+target
+**/*.rs.bk
+*.pdb
+**/mutants.out*/
+**/test_snapshots/**
+
+# ── Node.js ───────────────────────────────────────────────────────────────
+node_modules/
+dist/
+build/
+.next/
+.expo/
+*.tsbuildinfo
+
+# ── Environment ───────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Logs ──────────────────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── Coverage & Tests ──────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+*.lcov
+test-results/
+playwright-report/
+
+# ── OS ────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ── IDE ───────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.code-workspace
+*.sublime-*
+.c9/
+
+# ── Docker ────────────────────────────────────────────────────────────────
+*.tar
+
+# ── Package managers ──────────────────────────────────────────────────────
+# Lockfiles are committed for reproducible CI builds
+yarn.lock
+
+# ── Misc ──────────────────────────────────────────────────────────────────
+.temp
+.tmp
+*.pid
+*.seed
+*.pid.lock
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json

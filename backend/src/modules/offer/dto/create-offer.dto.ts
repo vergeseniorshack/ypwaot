@@ -1,0 +1,35 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+import { Type } from 'class-transformer';
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsISO8601,
+  IsPositive,
+} from 'class-validator';
+
+export class CreateOfferDto {
+  @IsString()
+  @IsNotEmpty()
+  nftContractId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  nftTokenId: string;
+
+  @Type(() => Number)
+  @IsNumber()
+  @IsPositive()
+  amount: number;
+
+  /** Currency for the offer. Only XLM is supported. */
+  @IsString()
+  @IsOptional()
+  currency?: string;
+
+  /** ISO 8601 expiration timestamp for the offer. */
+  @IsISO8601()
+  @IsNotEmpty()
+  expiresAt: string;
+}
